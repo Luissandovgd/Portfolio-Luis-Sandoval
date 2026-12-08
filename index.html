@@ -272,6 +272,22 @@ body::before,body::after,.parch,section:not(.dark) .wrap::before,.hero .wrap::be
 .d1{animation-delay:0s,0s}.d2{animation-delay:calc(var(--t)*-.15),calc(var(--t)*-.1)}.d3{animation-delay:calc(var(--t)*-.3),calc(var(--t)*-.2)}.d4{animation-delay:calc(var(--t)*-.45),calc(var(--t)*-.3)}.d5{animation-delay:calc(var(--t)*-.6),calc(var(--t)*-.4)}.d6{animation-delay:calc(var(--t)*-.75),calc(var(--t)*-.5)}.d7{animation-delay:calc(var(--t)*-.9),calc(var(--t)*-.6)}
 .nomov .deco{animation:none}
 @media(max-width:760px){.nomov-m .deco{animation:none}}
+
+/* ===== v9: detalles de fondo más grandes y dispersos ===== */
+.deco{width:clamp(120px,22vw,380px)}
+.d1{left:-5%;right:auto;top:30%;bottom:auto}
+.d2{right:-5%;left:auto;top:4%;bottom:auto}
+.d3{left:-4%;right:auto;top:auto;bottom:2%}
+.d4{right:-4%;left:auto;top:12%;bottom:auto}
+.d5{right:-5%;left:auto;top:auto;bottom:3%}
+.d6{left:-5%;right:auto;top:auto;bottom:6%}
+.d7{left:-4%;right:auto;top:8%;bottom:auto}
+@media(max-width:760px){.deco{width:110px}}
+
+/* ===== v10: estantería táctil ===== */
+.shelf{position:relative}.book{touch-action:manipulation}
+@media(max-width:760px){.cover{width:120px}.cover b{font-size:2rem}.cover span{font-size:.8rem}}
+@media(hover:none){.hint{font-size:0}.hint::after{content:"Desliza la estantería y toca un lomo · toca otra vez para ver sus proyectos";display:block;font-size:.75rem;line-height:1.5;padding:0 12px;max-width:100%}}
 </style></head><body>
 <!-- Pergamino iluminado: bordes izquierdo y derecho (la URL se edita en CFG.pergamino, dentro del <script>) -->
 <div class="parch parch-l" aria-hidden="true"></div><div class="parch parch-r" aria-hidden="true"></div>
@@ -283,7 +299,7 @@ body::before,body::after,.parch,section:not(.dark) .wrap::before,.hero .wrap::be
 <div class="stage">
 <div class="photo"><img data-k="perfil" alt="Ilustración de Luis Sandoval"></div>
 <div class="card c1"><h3>Diseñador, creador</h3>Diseñador Gráfico (TSU) especializado en identidad visual, packaging y postproducción digital, fusionando el dominio de Adobe Creative Cloud con flujos de trabajo de inteligencia artificial. Transformo ideas en piezas versátiles y funcionales.</div>
-<div class="card c2"><h3>Especialidades</h3><ul><li>Identidad visual</li><li>Packaging</li><li>Postproducción digital</li><li>Diseño con IA</li></ul></div>
+<div class="card c2"><h3>Especialidades</h3><ul><li>Identidad visual</li><li>Packaging</li><li>Postproducción digital</li></ul></div>
 </div>
 <div class="tools" id="about" aria-label="Herramientas">
 <div class="stamp">Ps<small>Photoshop</small></div><div class="stamp">Ai<small>Illustrator</small></div><div class="stamp">Id<small>InDesign</small></div><div class="stamp">Lr<small>Lightroom</small></div></div>
@@ -312,6 +328,7 @@ body::before,body::after,.parch,section:not(.dark) .wrap::before,.hero .wrap::be
 <div id="contacto"><h3>Contacto</h3>
 <p>Escríbeme para proyectos, colaboraciones o encargos.</p><br>
 <div class="e"><b>Correo</b><a href="mailto:luissandoval.dsg@gmail.com">luissandoval.dsg@gmail.com</a></div>
+<div class="e"><b>Celular</b><a href="tel:+584124968770">0412-4968770</a></div>
 <div class="e"><b>Behance</b><a href="https://behance.net/Lui_sandovvv" target="_blank" rel="noopener">behance.net/Lui_sandovvv</a></div>
 <div class="e"><b>Instagram</b><a href="https://instagram.com/luis.sandovv" target="_blank" rel="noopener">@luis.sandovv</a></div>
 <div class="e"><b>LinkedIn</b><a href="https://www.linkedin.com/" target="_blank" rel="noopener">Luis Sandoval</a></div></div>
@@ -396,14 +413,30 @@ document.querySelectorAll('[data-k]').forEach(i=>i.src=c(CFG[i.dataset.k]));
 const all=T.reduce((a,t)=>a.concat(t.p.map(p=>({...p,tomo:t}))),[]);
 const shelf=$('shelf'),books=[];
 const hov=matchMedia('(hover:hover) and (pointer:fine)');
-const lift=i=>hov.matches&&books.forEach((b,j)=>{b.style.transform=j===i?'translateY(-22px) translateZ(90px) rotateY(-58deg)':j>i?'translateX(125px)':'translateX(-6px)';b.classList.toggle('hv',j===i)});
+let fi=-1,moved=false,px=0,py=0,raf=0; /* fi = tomo abierto en táctil */
+const lift=(i,f)=>(hov.matches||f)&&books.forEach((b,j)=>{b.style.transform=j===i?'translateY(-22px) translateZ(90px) rotateY(calc(-58deg + var(--tilt,0deg)))':j>i?`translateX(${innerWidth<760?100:125}px)`:'translateX(-6px)';b.classList.toggle('hv',j===i)});
 const drop=()=>books.forEach(b=>{b.style.transform='';b.classList.remove('hv')});
 const mk=(label,sub,h,w,bg,num,idx,big)=>{const b=document.createElement('button');b.className='book';b.style.cssText=`height:${h}px;width:${w}px;background:${bg}`;b.setAttribute('role','tab');
  b.innerHTML=`<span class="n">${num}</span><span class="t">${label}</span><span class="cover"><b>${num}</b><span>${big}</span><em>${sub}</em></span>`;
- const i=books.length;b.onclick=()=>{show(idx);$('galeria').scrollIntoView({behavior:'smooth'})};
+ const i=books.length;b.onclick=()=>{const go=()=>{show(idx);$('galeria').scrollIntoView({behavior:'smooth'})};
+  if(hov.matches){go();return}          /* escritorio: igual que antes */
+  if(moved)return;                       /* arrastre / scroll: no cuenta como toque */
+  if(fi===i)go();                        /* 2.º toque sobre el tomo abierto: abre el volumen */
+  else{fi=i;lift(i,1);show(idx)}};       /* 1.er toque: abre el tomo y filtra los proyectos */
  b.onmouseenter=b.onfocus=()=>lift(i);b.onmouseleave=b.onblur=drop;shelf.appendChild(b);books.push(b)};
 T.forEach((t,i)=>mk('Tomo '+t.r+': '+t.n,t.p.length+(t.p.length>1?' proyectos':' proyecto'),t.h,t.w,t.bg,t.r,i,t.n));
 mk('Todos los Volúmenes',all.length+' proyectos',310,66,'linear-gradient(90deg,#161008,#3a2e22 45%,#161008)','∞',-1,'Todos los Volúmenes');
+/* ===== Táctil: deslizar la estantería abre el tomo centrado ===== */
+shelf.addEventListener('pointerdown',e=>{moved=false;px=e.clientX;py=e.clientY},{passive:true});
+shelf.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-px)>10||Math.abs(e.clientY-py)>10)moved=true},{passive:true});
+shelf.addEventListener('scroll',()=>{if(hov.matches||raf)return;raf=requestAnimationFrame(()=>{raf=0;
+ const m=shelf.scrollLeft+shelf.clientWidth/2;let k=0,d=1e9;
+ books.forEach((b,j)=>{const x=Math.abs(b.offsetLeft+b.offsetWidth/2-m);if(x<d){d=x;k=j}});
+ if(k!==fi){fi=k;lift(k,1)}})},{passive:true});
+/* tocar fuera de la estantería cierra el tomo abierto */
+document.addEventListener('pointerdown',e=>{if(!hov.matches&&fi>-1&&!shelf.contains(e.target)){fi=-1;drop()}},{passive:true});
+/* giroscopio opcional (Android y navegadores sin permiso): inclinación sutil del tomo abierto */
+if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission!=='function')addEventListener('deviceorientation',e=>{if(hov.matches||e.gamma==null)return;shelf.style.setProperty('--tilt',Math.max(-10,Math.min(10,e.gamma/4))+'deg')},{passive:true});
 function show(i){books.forEach((b,j)=>b.classList.toggle('on',(i<0?books.length-1:i)===j));
  const list=i<0?all:T[i].p.map(p=>({...p,tomo:T[i]}));
  $('gt').textContent=i<0?'Todos los Volúmenes':'Tomo '+T[i].r+': '+T[i].n;
